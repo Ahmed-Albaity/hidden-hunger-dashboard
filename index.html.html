@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإنجازات التفاعلية – مشروع مكافحة الجوع الخفي (خنفر، أبين 2025–2026) | منظمة كير</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tajawal & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            careNavy: '#1B365D',
+            careOrange: '#E36F1E',
+            careAmber: '#F59E0B',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #F1F5F9;
+      color: #1E293B;
+    }
+    .tab-active {
+      background-color: #E36F1E;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(227, 111, 30, 0.35);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+    }
+    .rotate-180 {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-l from-[#1B365D] via-[#162C4E] to-[#0F1E36] text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-[#E36F1E] flex items-center justify-center text-white font-extrabold text-lg shadow-md shrink-0">
+            CARE
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                المشروع التجريبي لمكافحة الجوع الخفي
+              </span>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                أغسطس 2025 – يونيو 2026
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold mt-1">
+              لوحة الإنجازات التفاعلية – مشروع التوصيات الغذائية المنزلية (FBR)
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">
+              مديرية خنفر، محافظة أبين | بتمويل الشؤون العالمية الكندية (GAC) | بالشراكة مع وزارة الصحة واليونيسف
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-start md:self-center">
+          <button onclick="copySummary()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition border border-white/15">
+            <i class="fa-regular fa-copy text-amber-400"></i>
+            <span>نسخ الملخص</span>
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#E36F1E] hover:bg-[#c95e14] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition shadow">
+            <i class="fa-solid fa-print"></i>
+            <span>طباعة / PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-2 overflow-x-auto pt-4 pb-1 mt-3 border-t border-white/10">
+        <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn tab-active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>نظرة عامة والمؤشرات</span>
+        </button>
+        <button onclick="switchTab('stages')" id="tab-stages" class="tab-btn bg-white/10 text-slate-200 hover:bg-white/20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-list-check"></i>
+          <span>مراحل التنفيذ (القوائم المنسدلة)</span>
+        </button>
+        <button onclick="switchTab('biochem')" id="tab-biochem" class="tab-btn bg-white/10 text-slate-200 hover:bg-white/20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-vial-circle-check"></i>
+          <span>النتائج المخبرية والتغذية (IYCF)</span>
+        </button>
+        <button onclick="switchTab('gallery')" id="tab-gallery" class="tab-btn bg-white/10 text-slate-200 hover:bg-white/20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-images"></i>
+          <span>معرض الصور الميدانية</span>
+        </button>
+        <button onclick="switchTab('lessons')" id="tab-lessons" class="tab-btn bg-white/10 text-slate-200 hover:bg-white/20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-lightbulb"></i>
+          <span>الدروس المستفادة والتوصيات</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 left-5 z-50 hidden">
+    <div class="bg-[#1B365D] text-white px-4 py-3 rounded-2xl shadow-xl border border-amber-400/40 flex items-center gap-3 text-sm font-medium">
+      <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+      <span id="toastMessage">تم نسخ الملخص التنفيذي بنجاح!</span>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="photoModal" class="fixed inset-0 bg-slate-950/85 z-50 hidden items-center justify-center p-4" onclick="closeModal()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3 bg-[#1B365D] text-white">
+        <h3 id="modalTitle" class="text-sm sm:text-base font-bold">صورة ميدانية</h3>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 bg-slate-900 flex justify-center">
+        <img id="modalImg" src="" alt="Expanded view" class="max-h-[65vh] w-auto rounded-lg object-contain" />
+      </div>
+      <div class="p-4 bg-white">
+        <p id="modalCaption" class="text-xs sm:text-sm text-slate-700 font-medium"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 card-hover relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-1.5 h-full bg-[#1B365D]"></div>
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">الأسر المستهدفة</p>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-[#1B365D] mt-1">100 أسرة</h3>
+            <p class="text-xs text-slate-500 mt-1">60 ولداً • 40 بنتاً (6–23 شهراً)</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#1B365D] flex items-center justify-center text-lg">
+            <i class="fa-solid fa-house-user"></i>
+          </div>
+        </div>
+        <div class="mt-4 text-xs font-bold text-slate-600 flex justify-between">
+          <span>منها أسر غير فقيرة</span>
+          <span class="text-[#1B365D]">~15%</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 card-hover relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-1.5 h-full bg-[#E36F1E]"></div>
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">الحد الأدنى للتنوع الغذائي (MDD)</p>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-[#E36F1E] mt-1">82%</h3>
+            <p class="text-xs text-slate-500 mt-1">ارتفاع من <span class="font-bold text-slate-700">53%</span> في خط الأساس</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-orange-50 text-[#E36F1E] flex items-center justify-center text-lg">
+            <i class="fa-solid fa-bowl-food"></i>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="w-full bg-slate-100 rounded-full h-2">
+            <div class="bg-[#E36F1E] h-2 rounded-full" style="width: 82%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 card-hover relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-1.5 h-full bg-emerald-600"></div>
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">النظام الغذائي المقبول (MAD)</p>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">46%</h3>
+            <p class="text-xs text-slate-500 mt-1">تضاعف نحو 4 مرات من <span class="font-bold text-slate-700">12%</span></p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-child-reaching"></i>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="w-full bg-slate-100 rounded-full h-2">
+            <div class="bg-emerald-600 h-2 rounded-full" style="width: 46%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 card-hover relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-1.5 h-full bg-rose-600"></div>
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">تحسن مخزون الحديد في الدم</p>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-rose-700 mt-1">+56.9%</h3>
+            <p class="text-xs text-slate-500 mt-1">الفيريتين: <span class="font-bold text-emerald-700">+12.5%</span> (عينة 20 طفلاً)</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-droplet"></i>
+          </div>
+        </div>
+        <div class="mt-4 text-xs font-bold text-slate-600 flex justify-between">
+          <span>متوسط كسب الوزن الشهري</span>
+          <span class="text-emerald-600">83% أولاد | 80% بنات</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div id="view-overview" class="tab-view space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-7 rounded-full bg-[#E36F1E]"></span>
+          <h2 class="text-lg font-extrabold text-[#1B365D]">الملخص التنفيذي للمشروع التجريبي</h2>
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          نفذت <strong>منظمة كير العالمية – اليمن (CARE Yemen)</strong> المشروع التجريبي لمكافحة <strong>الجوع الخفي (Hidden Hunger Pilot Project)</strong> في مديرية <strong>خنفر، محافظة أبين</strong> خلال الفترة من <strong>أغسطس 2025 حتى يونيو 2026</strong>، بدعم من <strong>الشؤون العالمية الكندية (GAC)</strong> وبالتعاون مع <strong>وزارة الصحة العامة والسكان (MoPHP)</strong> و<strong>اليونيسف (UNICEF)</strong>. استهدف المشروع <strong>100 أسرة</strong> لديها أطفال تتراوح أعمارهم بين <strong>6–23 شهراً</strong> يبدون أصحاء وفق القياسات الجسمية التقليدية (MUAC والوزن والطول)، إلا أن التقييم الميداني والمخبري كشف أن <strong>جميع الأطفال الـ 100</strong> يتناولون كميات أقل من الموصى به يومياً، وأن <strong>جميع الأطفال الـ 20</strong> في العينة العشوائية للفحص الكيميائي يعانون من نقص في واحد أو أكثر من المغذيات الدقيقة الأساسية.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-[#1B365D] text-sm mb-1"><i class="fa-solid fa-scale-balanced text-[#E36F1E] ml-1.5"></i>أداة تحسين الغذاء المحلي (OLDT)</h4>
+            <p class="text-xs text-slate-600">تطوير توصيات غذائية منزلية مخصصة (FBRs) بوزن مستهدف <strong>90 جم</strong> (6–11 شهراً) و<strong>150 جم</strong> (12–23 شهراً) من الأطعمة المحلية المتاحة.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-[#1B365D] text-sm mb-1"><i class="fa-solid fa-seedling text-emerald-600 ml-1.5"></i>دمج سبل العيش والاستدامة</h4>
+            <p class="text-xs text-slate-600">إنشاء حدائق منزلية وتوزيع بذور وتدريب على التسميد العضوي، مع تشجيع الأسر على اقتناء الدواجن والماعز لإنتاج البيض والحليب.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-[#1B365D] text-sm mb-1"><i class="fa-solid fa-flask text-rose-600 ml-1.5"></i>أثر فسيولوجي مثبت مخبرياً</h4>
+            <p class="text-xs text-slate-600">تحسن ملحوظ في مستويات الحديد (+56.9%)، فيتامين B12 (+33.8%)، الزنك (+14.7%)، الفولات (+12.5%)، الفيريتين (+12.5%)، والكالسيوم (+1.0%).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Comparison Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#1B365D] mb-1">تحسن مؤشرات تغذية الرضع وصغار الأطفال (IYCF)</h3>
+          <p class="text-xs text-slate-500 mb-4">مقارنة خط الأساس (أكتوبر 2025) مع خط النهاية (يونيو 2026)</p>
+          <div class="relative h-64 w-full">
+            <canvas id="iycfChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#1B365D] mb-1">نسبة التحسن في المؤشرات الكيميائية الحيوية للدم (%)</h3>
+          <p class="text-xs text-slate-500 mb-4">عينة عشوائية من 20 طفلاً (13 ولداً و7 بنات)</p>
+          <div class="relative h-64 w-full">
+            <canvas id="bioChangeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: IMPLEMENTATION STAGES (ACCORDIONS) -->
+    <div id="view-stages" class="tab-view hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-7 rounded-full bg-[#E36F1E]"></span>
+            <h2 class="text-lg font-extrabold text-[#1B365D]">مراحل تنفيذ المشروع التجريبي (انقر على القائمة لعرض التفاصيل)</h2>
+          </div>
+          <button onclick="toggleAllAccordions()" class="text-xs font-bold text-[#E36F1E] hover:underline">
+            توسيع / طي الكل
+          </button>
+        </div>
+
+        <!-- Accordion 1: Criteria -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <button onclick="toggleAccordion('acc1')" class="w-full px-4 py-3.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-right transition">
+            <span class="font-bold text-sm text-[#1B365D] flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-check text-[#E36F1E]"></i>
+              معايير اختيار الأسر المستهدفة (100 أسرة)
+            </span>
+            <i id="icon-acc1" class="fa-solid fa-chevron-down text-slate-500 transition-transform duration-200"></i>
+          </button>
+          <div id="acc1" class="hidden px-4 py-3.5 bg-white text-xs sm:text-sm text-slate-700 space-y-2 border-t border-slate-200">
+            <ul class="list-disc pr-5 space-y-1">
+              <li>أسر لديها أطفال تتراوح أعمارهم بين <strong>6 و23 شهراً</strong> ومقيمون ضمن نطاق المشروع.</li>
+              <li>أطفال طبيعيون وفق القياسات الجسمية (وزن طبيعي للعمر والطول، وMUAC طبيعي) ولا يحتاجون لعلاج سوء التغذية الحاد (CMAM).</li>
+              <li>استعداد الأسر ومقدمي الرعاية للمشاركة في الإرشاد المنزلي، وجلسات الطبخ العملي، والزيارات الدورية.</li>
+              <li>شملت العينة أسرًا من خلفيات اقتصادية متنوعة (نحو 15% غير فقيرة) لإثبات أن الجوع الخفي يرتبط أيضاً بالمعرفة الغذائية والممارسات وليس بالدخل فقط.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Accordion 2: Pre-Stage A -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <button onclick="toggleAccordion('acc2')" class="w-full px-4 py-3.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-right transition">
+            <span class="font-bold text-sm text-[#1B365D] flex items-center gap-2">
+              <i class="fa-solid fa-users-gear text-[#E36F1E]"></i>
+              المرحلة التمهيدية (Pre-Stage A): التحضير وبناء القدرات
+            </span>
+            <i id="icon-acc2" class="fa-solid fa-chevron-down text-slate-500 transition-transform duration-200"></i>
+          </button>
+          <div id="acc2" class="hidden px-4 py-3.5 bg-white text-xs sm:text-sm text-slate-700 space-y-2 border-t border-slate-200">
+            <ul class="list-disc pr-5 space-y-1">
+              <li><strong>تقييم السوق:</strong> الاستفادة من بيانات اليونيسف لتحديد الأطعمة المحلية الغنية بالمغذيات وبأسعار ميسورة.</li>
+              <li><strong>اختيار وتدريب الكوادر:</strong> تدريب <strong>10 عاملات تغذية مجتمعية (CNWs)</strong> على أهداف المشروع وجمع البيانات الفنية.</li>
+              <li><strong>المسح الأساسي والمجموعات البؤرية (FGDs):</strong> رصد العادات الغذائية المحلية، وجمع عينات دم أساسية (أكتوبر 2025) لـ 20 طفلاً عشوائياً لقياس الحديد والزنك والفولات والفيريتين وفيتامين B12.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Accordion 3: Stage A -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <button onclick="toggleAccordion('acc3')" class="w-full px-4 py-3.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-right transition">
+            <span class="font-bold text-sm text-[#1B365D] flex items-center gap-2">
+              <i class="fa-solid fa-scale-unbalanced text-[#E36F1E]"></i>
+              المرحلة (A): القياس والملاحظة وتطوير التوصيات الغذائية (FBRs)
+            </span>
+            <i id="icon-acc3" class="fa-solid fa-chevron-down text-slate-500 transition-transform duration-200"></i>
+          </button>
+          <div id="acc3" class="hidden px-4 py-3.5 bg-white text-xs sm:text-sm text-slate-700 space-y-2 border-t border-slate-200">
+            <ul class="list-disc pr-5 space-y-1">
+              <li>زيارة جميع الأسر الـ 100 لمراقبة إعداد الوجبات ووزن كل مكون بدقة باستخدام ميزان حساس قبل وبعد الطهي.</li>
+              <li>إدخال القياسات في أداة <strong>Optimizing Local Diet Tool (OLDT)</strong>، حيث تبين أن الحصص الفعلية أقل من الموصى به (أقل من 90 جم للرضع 6–11 شهراً وأقل من 150 جم للأطفال 12–23 شهراً).</li>
+              <li>تطوير توصيات غذائية منزلية مخصصة مع تدريب عملي للأمهات على قياس الحصص باستخدام أدوات المطبخ المتوفرة لديهن، ومتابعة أسبوعية لترسيخ السلوكيات الصحية، وقياس النمو شهرياً.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Accordion 4: Stage B -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <button onclick="toggleAccordion('acc4')" class="w-full px-4 py-3.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-right transition">
+            <span class="font-bold text-sm text-[#1B365D] flex items-center gap-2">
+              <i class="fa-solid fa-seedling text-[#E36F1E]"></i>
+              المرحلة (B): دمج سبل العيش والاستدامة الغذائية
+            </span>
+            <i id="icon-acc4" class="fa-solid fa-chevron-down text-slate-500 transition-transform duration-200"></i>
+          </button>
+          <div id="acc4" class="hidden px-4 py-3.5 bg-white text-xs sm:text-sm text-slate-700 space-y-2 border-t border-slate-200">
+            <ul class="list-disc pr-5 space-y-1">
+              <li><strong>الحدائق المنزلية:</strong> تدريب عملي من قبل ميسّرين زراعيين على إعداد التربة، التسميد العضوي (Composting)، الري، ومكافحة الآفات، وتوزيع البذور لإنتاج خضروات غنية بالمغذيات.</li>
+              <li><strong>دعم البروتين الحيواني:</strong> تقديم بدلات مواصلات بقيمة <strong>50 دولاراً أمريكياً</strong> خلال الاجتماعات الشهرية مع تشجيع الأسر على استثمارها في شراء الدواجن أو الماعز لإنتاج البيض والحليب منزلياً.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: BIOCHEMICAL & IYCF DATA TABLES -->
+    <div id="view-biochem" class="tab-view hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+        <h3 class="text-base font-extrabold text-[#1B365D] mb-1">جدول (1): نتائج الفحوصات الكيميائية الحيوية للدم (عينة 20 طفلاً)</h3>
+        <p class="text-xs text-slate-500 mb-4">مقارنة متوسط مستويات المغذيات الدقيقة بين أكتوبر 2025 (خط الأساس) ويونيو 2026 (خط النهاية)</p>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-xs sm:text-sm text-right border-collapse">
+            <thead class="bg-[#1B365D] text-white">
+              <tr>
+                <th class="p-3 font-bold">العنصر الغذائي</th>
+                <th class="p-3 font-bold text-center">خط الأساس (أكتوبر 2025)</th>
+                <th class="p-3 font-bold text-center">خط النهاية (يونيو 2026)</th>
+                <th class="p-3 font-bold text-center">المعدل الطبيعي</th>
+                <th class="p-3 font-bold text-center">نسبة التغير (%)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-[#1B365D]">الحديد Iron (µg/dL)</td>
+                <td class="p-3 text-center">38.91</td>
+                <td class="p-3 text-center font-bold text-emerald-700">61.05</td>
+                <td class="p-3 text-center text-slate-500">33.0 – 139.0</td>
+                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">+56.9%</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 bg-slate-50/50">
+                <td class="p-3 font-bold text-[#1B365D]">فيتامين Vitamin B12 (pg/mL)</td>
+                <td class="p-3 text-center">405.52</td>
+                <td class="p-3 text-center font-bold text-emerald-700">542.45</td>
+                <td class="p-3 text-center text-slate-500">220.0 – 925.0</td>
+                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">+33.8%</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-[#1B365D]">الزنك Zinc</td>
+                <td class="p-3 text-center">80.05</td>
+                <td class="p-3 text-center font-bold text-emerald-700">91.85</td>
+                <td class="p-3 text-center text-slate-500">60 – 110</td>
+                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">+14.7%</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 bg-slate-50/50">
+                <td class="p-3 font-bold text-[#1B365D]">الفولات Folate (ng/mL)</td>
+                <td class="p-3 text-center">16.64</td>
+                <td class="p-3 text-center font-bold text-emerald-700">18.72</td>
+                <td class="p-3 text-center text-slate-500">5.0 – 24.0</td>
+                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">+12.5%</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-[#1B365D]">الفيريتين Ferritin</td>
+                <td class="p-3 text-center">32.85</td>
+                <td class="p-3 text-center font-bold text-emerald-700">36.95</td>
+                <td class="p-3 text-center text-slate-500">20 – 200</td>
+                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">+12.5%</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 bg-slate-50/50">
+                <td class="p-3 font-bold text-[#1B365D]">الكالسيوم Calcium (mg/dL)</td>
+                <td class="p-3 text-center">10.19</td>
+                <td class="p-3 text-center font-bold text-blue-700">10.29</td>
+                <td class="p-3 text-center text-slate-500">8.6 – 10.3</td>
+                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">+1.0%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+        <h3 class="text-base font-extrabold text-[#1B365D] mb-4">جدول (2): مقارنة مؤشرات تغذية الرضع وصغار الأطفال (IYCF)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs font-bold text-slate-500">التنوع الغذائي الأدنى (MDD)</div>
+            <div class="text-2xl font-extrabold text-[#1B365D] mt-1">53% ← 82%</div>
+            <div class="text-xs font-bold text-emerald-600 mt-1">+29 نقطة مئوية</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs font-bold text-slate-500">تكرار الوجبات الأدنى (MMF)</div>
+            <div class="text-2xl font-extrabold text-[#1B365D] mt-1">24% ← 57%</div>
+            <div class="text-xs font-bold text-emerald-600 mt-1">+33 نقطة مئوية</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs font-bold text-slate-500">النظام الغذائي المقبول (MAD)</div>
+            <div class="text-2xl font-extrabold text-[#1B365D] mt-1">12% ← 46%</div>
+            <div class="text-xs font-bold text-emerald-600 mt-1">+34 نقطة مئوية</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs font-bold text-slate-500">الرضاعة بالزجاجة (انخفاض إيجابي)</div>
+            <div class="text-2xl font-extrabold text-[#E36F1E] mt-1">57% ← 32%</div>
+            <div class="text-xs font-bold text-emerald-600 mt-1">-25 نقطة مئوية</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: VISUAL GALLERY -->
+    <div id="view-gallery" class="tab-view hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-7 rounded-full bg-[#E36F1E]"></span>
+          <h2 class="text-lg font-extrabold text-[#1B365D]">التوثيق البصري الميداني للمشروع (صور التقرير)</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 cursor-pointer card-hover" onclick="openModal('https://placehold.co/800x500/1B365D/FFFFFF?text=Figure+1:+Household+Counseling', 'الشكل 1: الإرشاد التغذوي المنزلي', 'عاملة تغذية مجتمعية (CNW) تقدم إرشاداً تغذوياً مخصصاً لمقدمة رعاية خلال زيارة منزلية في مديرية خنفر بأبين.')">
+            <img src="https://placehold.co/600x400/1B365D/FFFFFF?text=Figure+1:+CNW+Counseling" alt="Figure 1" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <div class="text-xs font-bold text-[#1B365D]">الشكل 1: الإرشاد المنزلي</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">توجيه مخصص لمقدمات الرعاية</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 cursor-pointer card-hover" onclick="openModal('https://placehold.co/800x500/E36F1E/FFFFFF?text=Figure+2:+MUAC+Screening', 'الشكل 2: قياس محيط منتصف العضد (MUAC)', 'عاملة تغذية تجري فحص MUAC لطفل وتُظهر القراءة حالة طبيعية لا تعاني من سوء تغذية حاد.')">
+            <img src="https://placehold.co/600x400/E36F1E/FFFFFF?text=Figure+2:+MUAC+Screening" alt="Figure 2" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <div class="text-xs font-bold text-[#1B365D]">الشكل 2: فحص MUAC</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">متابعة القياسات الجسمية</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 cursor-pointer card-hover" onclick="openModal('https://placehold.co/800x500/059669/FFFFFF?text=Figure+3:+FGD+Session', 'الشكل 3: جلسات النقاش البؤري (FGD)', 'مقدمو الخدمات الصحية وعاملات التغذية يشاركون في جلسة نقاش لتحديد العادات الغذائية المحلية والعوائق.')">
+            <img src="https://placehold.co/600x400/059669/FFFFFF?text=Figure+3:+FGD+Session" alt="Figure 3" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <div class="text-xs font-bold text-[#1B365D]">الشكل 3: النقاش البؤري</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">تحليل العادات الغذائية المحلية</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 cursor-pointer card-hover" onclick="openModal('https://placehold.co/800x500/475569/FFFFFF?text=Figure+4:+Meal+Measurement', 'الشكل 4: قياس ووزن الوجبات بدقة', 'وزن مكونات الوجبات باستخدام ميزان حساس خلال المرحلة (A) لإدخالها في أداة OLDT.')">
+            <img src="https://placehold.co/600x400/475569/FFFFFF?text=Figure+4:+Meal+Weighing" alt="Figure 4" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <div class="text-xs font-bold text-[#1B365D]">الشكل 4: وزن الوجبات</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">معايرة الحصص عبر أداة OLDT</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 cursor-pointer card-hover" onclick="openModal('https://placehold.co/800x500/15803D/FFFFFF?text=Figure+5:+Composting+Training', 'الشكل 5: تدريب التسميد العضوي', 'ميسر زراعي يقدم تدريباً عملياً على تقنيات التسميد لدعم الحدائق المنزلية المستدامة.')">
+            <img src="https://placehold.co/600x400/15803D/FFFFFF?text=Figure+5:+Composting" alt="Figure 5" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <div class="text-xs font-bold text-[#1B365D]">الشكل 5: الحدائق المنزلية</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">تدريب التسميد العضوي</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 cursor-pointer card-hover" onclick="openModal('https://placehold.co/800x500/B45309/FFFFFF?text=Figure+6:+Egg+Production', 'الشكل 6: إنتاج البيض منزلياً', 'عاملة تغذية ومقدمة رعاية يحتفيان بإنتاج البيض على مستوى الأسرة كمصدر للبروتين والمعادن.')">
+            <img src="https://placehold.co/600x400/B45309/FFFFFF?text=Figure+6:+Egg+Production" alt="Figure 6" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <div class="text-xs font-bold text-[#1B365D]">الشكل 6: إنتاج البيض</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">مصدر مستدام للبروتين الحيواني</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 cursor-pointer card-hover" onclick="openModal('https://placehold.co/800x500/BE123C/FFFFFF?text=Figure+7:+Blood+Sampling', 'الشكل 7: سحب عينات الدم المخبرية', 'سحب عينة دم من طفل لتقييم حالة المغذيات الدقيقة كيميائياً ضمن خط الأساس والنهاية.')">
+            <img src="https://placehold.co/600x400/BE123C/FFFFFF?text=Figure+7:+Blood+Test" alt="Figure 7" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <div class="text-xs font-bold text-[#1B365D]">الشكل 7: الفحص المخبري</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">تقييم الحديد والزنك وB12</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 cursor-pointer card-hover" onclick="openModal('https://placehold.co/800x500/4338CA/FFFFFF?text=Figure+8:+Goat+Milk', 'الشكل 8: إنتاج الحليب منزلياً', 'مقدمة رعاية تحلب ماعز لتوفير مصدر مستقل ومستدام للبروتين الحيواني لطفلها.')">
+            <img src="https://placehold.co/600x400/4338CA/FFFFFF?text=Figure+8:+Dairy+Support" alt="Figure 8" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <div class="text-xs font-bold text-[#1B365D]">الشكل 8: إنتاج الحليب</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">تعزيز التنوع الغذائي المنزلي</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: LESSONS LEARNED & RECOMMENDATIONS -->
+    <div id="view-lessons" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-3">
+          <h3 class="text-base font-extrabold text-[#1B365D] flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-[#E36F1E]"></i>
+            أبرز الدروس المستفادة والمحددات
+          </h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">التوصيات الغذائية المنزلية المخصصة (FBRs) أكثر فاعلية بكثير من الرسائل التوعوية العامة.</li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">المتابعة المستمرة والتطبيق العملي للطبخ باستخدام أدوات المنزل عنصر حاسم لتغيير السلوك.</li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>المحددات:</strong> صغر حجم العينة المخبرية (20 طفلاً) بسبب قيود الميزانية، مما يستدعي التوسع في تطبيق النموذج بعينات أكبر وفي محافظات أخرى.</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-3">
+          <h3 class="text-base font-extrabold text-[#1B365D] flex items-center gap-2">
+            <i class="fa-solid fa-arrow-up-right-dots text-emerald-600"></i>
+            التوصيات الاستراتيجية
+          </h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200">دمج منهجية التوصيات الغذائية المنزلية (FBRs) ضمن برامج رعاية الأم والطفل (MIYCN) والتغذية المجتمعية.</li>
+            <li class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200">التوسع في استخدام أداة تحسين الغذاء المحلي (OLDT) لتصميم وجبات تكميلية ملائمة لكل سياق محلي.</li>
+            <li class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200">تعزيز التدخلات الوقائية وتكرار التجربة في محافظات يمنية أخرى لدعم التوسع الوطني.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>منظمة كير العالمية – اليمن (CARE Yemen) | المشروع التجريبي لمكافحة الجوع الخفي</div>
+      <div>تم التطوير بالاعتماد على بيانات التقرير النهائي (يونيو 2026)</div>
+    </div>
+  </footer>
+
+  <script>
+    Chart.defaults.font.family = "'Cairo', 'Tajawal', sans-serif";
+    Chart.defaults.color = '#475569';
+
+    // IYCF Comparison Chart
+    new Chart(document.getElementById('iycfChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['التنوع الغذائي (MDD)', 'تكرار الوجبات (MMF)', 'النظام المقبول (MAD)', 'الرضاعة بالزجاجة'],
+        datasets: [
+          {
+            label: 'خط الأساس (أكتوبر 2025)',
+            data: [53, 24, 12, 57],
+            backgroundColor: '#94A3B8',
+            borderRadius: 6
+          },
+          {
+            label: 'خط النهاية (يونيو 2026)',
+            data: [82, 57, 46, 32],
+            backgroundColor: ['#1B365D', '#1B365D', '#1B365D', '#E36F1E'],
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: { y: { beginAtZero: true, max: 100 } }
+      }
+    });
+
+    // Biochemical Change Chart
+    new Chart(document.getElementById('bioChangeChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['الحديد (Iron)', 'فيتامين B12', 'الزنك (Zinc)', 'الفولات (Folate)', 'الفيريتين (Ferritin)', 'الكالسيوم'],
+        datasets: [{
+          label: 'نسبة التحسن (%)',
+          data: [56.9, 33.8, 14.7, 12.5, 12.5, 1.0],
+          backgroundColor: '#E36F1E',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById('view-' + id).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('tab-active');
+        b.classList.add('bg-white/10', 'text-slate-200');
+      });
+      const active = document.getElementById('tab-' + id);
+      active.classList.add('tab-active');
+      active.classList.remove('bg-white/10', 'text-slate-200');
+    }
+
+    function toggleAccordion(id) {
+      document.getElementById(id).classList.toggle('hidden');
+      document.getElementById('icon-' + id).classList.toggle('rotate-180');
+    }
+
+    let allOpen = false;
+    function toggleAllAccordions() {
+      allOpen = !allOpen;
+      ['acc1', 'acc2', 'acc3', 'acc4'].forEach(id => {
+        const el = document.getElementById(id);
+        const ic = document.getElementById('icon-' + id);
+        if (allOpen) {
+          el.classList.remove('hidden');
+          ic.classList.add('rotate-180');
+        } else {
+          el.classList.add('hidden');
+          ic.classList.remove('rotate-180');
+        }
+      });
+    }
+
+    function openModal(src, title, caption) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalCaption').textContent = caption;
+      const m = document.getElementById('photoModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('photoModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copySummary() {
+      const txt = `ملخص المشروع التجريبي لمكافحة الجوع الخفي (خنفر، أبين: أغسطس 2025 – يونيو 2026):
+- المستهدفون: 100 أسرة (60 ولداً و40 بنتاً بعمر 6-23 شهراً).
+- التنوع الغذائي الأدنى (MDD): ارتفع من 53% إلى 82%.
+- تكرار الوجبات الأدنى (MMF): ارتفع من 24% إلى 57%.
+- النظام الغذائي المقبول (MAD): ارتفع من 12% إلى 46%.
+- الرضاعة بالزجاجة: انخفضت من 57% إلى 32%.
+- الفحوصات المخبرية (20 طفلاً): تحسن الحديد (+56.9%)، B12 (+33.8%)، الزنك (+14.7%)، الفولات (+12.5%)، الفيريتين (+12.5%).`;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const toast = document.getElementById('toastBox');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+  </script>
+</body>
+</html>
